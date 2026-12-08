@@ -1,0 +1,129 @@
+body { min-height: 100vh; }
+
+.top,
+main,
+.bottom { width: min(1040px, calc(100% - 48px)); margin: 0 auto; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-5) 0; }
+.brand { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: 700; }
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: var(--space-7);
+  align-items: center;
+  padding: var(--space-7) 0 var(--space-8);
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(40px, 5.6vw, 64px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead { margin-top: var(--space-4); max-width: 44ch; color: var(--ink-2); font-size: var(--text-lg); line-height: 1.55; }
+
+.demo { margin: 0; }
+
+.demo-text {
+  position: relative;
+  display: grid;
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-panel);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.6;
+  align-items: center;
+  overflow: hidden;
+}
+
+.demo-before,
+.demo-after { grid-area: 1 / 1; transition: opacity 420ms var(--ease), filter 420ms var(--ease); }
+.demo-after { opacity: 0; }
+[data-state='after'] .demo-before { opacity: 0; filter: blur(3px); }
+[data-state='after'] .demo-after { opacity: 1; }
+
+/* The lens: a mint band that sweeps down the paragraph once. */
+.demo-lens {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  background: var(--lens-soft);
+  box-shadow: inset 0 2px 0 var(--lens), inset 0 -2px 0 var(--lens);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-state='sweeping'] .demo-lens { animation: lens-sweep 1100ms var(--ease) forwards; }
+
+@keyframes lens-sweep {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(210px); }
+}
+
+.demo-caption { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-3); color: var(--ink-3); font-size: var(--text-sm); }
+#demo-label { font-weight: 700; color: var(--ink-2); }
+
+/* Steps: an actual sequence, so they are numbered. */
+.section-title { font-family: var(--font-serif); font-size: var(--text-2xl); line-height: 1.2; margin-bottom: var(--space-5); }
+
+.steps { padding: var(--space-7) 0; border-top: 1px solid var(--line); }
+
+.step-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step { position: relative; display: grid; gap: var(--space-2); align-content: start; padding-left: 52px; counter-increment: step; }
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -2px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lens-soft);
+  box-shadow: inset 0 0 0 1.5px var(--lens);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.step h3 { font-size: var(--text-lg); }
+.step p { color: var(--ink-2); line-height: 1.55; }
+.step progress { width: 100%; height: 6px; accent-color: var(--accent); }
+.step .btn { justify-self: start; }
+
+/* Privacy */
+.privacy-section { padding: var(--space-7) 0; border-top: 1px solid var(--line); }
+.privacy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.privacy-grid > div { padding: var(--space-5); border-radius: var(--radius-panel); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.privacy-grid h3 { font-size: var(--text-md); margin-bottom: var(--space-3); }
+.privacy-grid ul { margin: 0; padding-left: 1.1em; color: var(--ink-2); line-height: 1.55; }
+.privacy-grid li + li { margin-top: var(--space-2); }
+.privacy-foot { margin-top: var(--space-4); color: var(--ink-2); }
+
+.bottom { display: flex; gap: var(--space-3); padding: var(--space-5) 0 var(--space-8); border-top: 1px solid var(--line); }
+
+@media (max-width: 820px) {
+  .hero, .step-list, .privacy-grid { grid-template-columns: 1fr; }
+  .hero { padding-top: var(--space-4); gap: var(--space-6); }
+}

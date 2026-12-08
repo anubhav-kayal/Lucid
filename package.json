@@ -1,20 +1,28 @@
 {
   "name": "lucid",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A reading-simplification Chrome extension",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.js",
-    "postinstall": "npm run build",
-    "test": "node tests/simplification/test_entity_preservation.js && node tests/simplification/test_background_orchestration.js && node tests/extraction/test_readability.js && node tests/e2e/test_reader_view.js && node tests/diagrams/test_diagram.js",
-    "test:entity": "node tests/simplification/test_entity_preservation.js",
-    "test:extraction": "node tests/extraction/test_readability.js",
+    "build": "node scripts/build.js && node scripts/icons.js",
+    "postinstall": "node scripts/build.js",
+    "test": "node tests/unit/test_libs.js && node tests/simplification/test_entity_preservation.js && node tests/simplification/test_background_orchestration.js && node tests/simplification/test_background_features.js && node tests/extraction/test_readability.js && node tests/e2e/test_reader_view.js && node tests/diagrams/test_diagram.js",
+    "test:unit": "node tests/unit/test_libs.js",
     "test:e2e": "node tests/e2e/test_reader_view.js",
-    "test:diagram": "node tests/diagrams/test_diagram.js"
+    "test:browser": "node tests/browser/smoke.js",
+    "package": "node scripts/package.js",
+    "release:check": "npm test && npm run package",
+    "screenshots": "node scripts/screenshots.js",
+    "version": "node scripts/sync-version.js && git add manifest.json"
   },
   "devDependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/opendyslexic": "^5.3.1",
     "@mozilla/readability": "^0.6.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "archiver": "^8.0.0",
     "jsdom": "^24.0.0",
-    "mermaid": "^11.16.0"
+    "mermaid": "^11.16.0",
+    "playwright": "^1.65.2"
   }
 }
