@@ -11,6 +11,8 @@ const { chromium } = require('playwright');
 const { stage } = require('../../scripts/package');
 
 const ROOT = path.join(__dirname, '..', '..');
+// A readable hostname for the local server, so screenshots don't show an IP.
+const HOST = 'fieldnotebook.test';
 
 function serve() {
   const roots = { '/fixtures/': path.join(ROOT, 'tests/extraction/fixtures'), '/demo/': path.join(ROOT, 'docs/demo') };
@@ -25,7 +27,7 @@ function serve() {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     fs.createReadStream(file).pipe(response);
   });
-  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ server, origin: `http://127.0.0.1:${server.address().port}` })));
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({ server, origin: `http://${HOST}:${server.address().port}` })));
 }
 
 async function launch({ headless = true, viewport = { width: 1280, height: 800 }, colorScheme = 'light' } = {}) {
@@ -33,7 +35,7 @@ async function launch({ headless = true, viewport = { width: 1280, height: 800 }
   stage(extensionDir);
   const manifestPath = path.join(extensionDir, 'manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  manifest.host_permissions = ['http://127.0.0.1/*'];
+  manifest.host_permissions = ['http://127.0.0.1/*', `http://${HOST}/*`];
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   const corePath = path.join(extensionDir, 'content', 'core.js');
   fs.writeFileSync(corePath, fs.readFileSync(corePath, 'utf8').replace("mode: 'closed'", "mode: 'open'"));
@@ -46,7 +48,7 @@ async function launch({ headless = true, viewport = { width: 1280, height: 800 }
     headless,
     viewport,
     colorScheme,
-    args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+    args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, `--host-resolver-rules=MAP ${HOST} 127.0.0.1`],
   });
   let [worker] = context.serviceWorkers();
   if (!worker) worker = await context.waitForEvent('serviceworker');

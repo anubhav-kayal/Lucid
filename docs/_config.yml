@@ -1,0 +1,9 @@
+title: Lucid
+description: A calm reader for Chrome that simplifies dense text with private, on-device AI.
+baseurl: /Lucid
+url: https://anubhav-kayal.github.io
+markdown: kramdown
+kramdown:
+  auto_ids: true
+exclude:
+  - README.md

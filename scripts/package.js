@@ -43,6 +43,12 @@ function writeChangelogJson() {
   const markdown = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
   const sections = changelogSections(markdown).slice(0, 5);
   fs.writeFileSync(path.join(ROOT, 'ui', 'changelog.json'), `${JSON.stringify(sections, null, 2)}\n`);
+  // The website's What's new page mirrors CHANGELOG.md.
+  const docsPage = path.join(ROOT, 'docs', 'changelog.md');
+  if (fs.existsSync(path.dirname(docsPage))) {
+    const body = markdown.replace(/^# Changelog\s*/, '');
+    fs.writeFileSync(docsPage, `---\nlayout: default\ntitle: What's new\n---\n\n<!-- Generated from CHANGELOG.md by scripts/package.js. Edit CHANGELOG.md instead. -->\n\n# What's new\n\n${body}`);
+  }
   return sections;
 }
 
@@ -96,16 +102,17 @@ function stage(destination) {
 }
 
 async function buildZip() {
-  const archiver = require('archiver');
+  const { ZipArchive } = require('archiver');
   writeChangelogJson();
   const files = collectFiles();
   const manifest = validate(files);
   const dist = path.join(ROOT, 'dist');
   fs.mkdirSync(dist, { recursive: true });
-  const zipPath = path.join(dist, `lucid-v${manifest.version}.zip`);
+  const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const zipPath = path.join(dist, `lucid-v${version}.zip`);
   await new Promise((resolve, reject) => {
     const output = fs.createWriteStream(zipPath);
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
     output.on('close', resolve);
     archive.on('error', reject);
     archive.pipe(output);
@@ -118,11 +125,24 @@ async function buildZip() {
   return zipPath;
 }
 
-module.exports = { collectFiles, validate, stage, buildZip, changelogSections, RUNTIME };
+// Release notes for a version: its own changelog section, or the section of
+// the release it leads up to (so v1.0.0-rc.1 uses the 1.0.0 notes).
+function releaseNotes(version) {
+  const sections = changelogSections(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'));
+  const base = version.replace(/-.*$/, '');
+  const section = sections.find(item => item.version === version) || sections.find(item => item.version === base);
+  const install = '\n\n---\n**Install or update:** download `lucid-v' + version + '.zip` below, then follow the [user guide](https://anubhav-kayal.github.io/Lucid/guide#installing-lucid).';
+  return (section ? section.body : 'See CHANGELOG.md for details.') + install;
+}
+
+module.exports = { collectFiles, validate, stage, buildZip, changelogSections, releaseNotes, RUNTIME };
 
 if (require.main === module) {
   const stageIndex = process.argv.indexOf('--stage');
-  const run = stageIndex > -1
+  const notesIndex = process.argv.indexOf('--notes');
+  const run = notesIndex > -1
+    ? Promise.resolve(process.stdout.write(`${releaseNotes(process.argv[notesIndex + 1] || require('../package.json').version)}\n`))
+    : stageIndex > -1
     ? Promise.resolve(stage(path.resolve(process.argv[stageIndex + 1])))
       .then(files => console.log(`Staged ${files.length} files`))
     : buildZip();

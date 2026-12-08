@@ -1,29 +1,59 @@
 # Lucid release checklist
 
-## Automated gate
+Run this before tagging a stable version. Record failures as issues.
 
-- `npm test` passes.
-- `npm run build` produces both the Readability and Mermaid bundles.
-- `git diff --check` passes for source and documentation files.
-- No API key or article content appears in logs or test fixtures.
+## Automated (CI runs these on every push)
 
-## Manual Chrome gate
+- [ ] `npm test` passes
+- [ ] `npm run test:browser` passes
+- [ ] `npm run package` succeeds and `unzip -l dist/lucid-v*.zip` lists only runtime files
+- [ ] `CHANGELOG.md` has a section for this version
 
-- Load the unpacked extension from the current checkout.
-- Test Reader View on at least five article, documentation, news, and non-article pages.
-- Test Gemini Nano unavailable, downloadable, downloading, available, and failure states.
-- Test Simpler, Original, and More detailed modes.
-- Test cloud mode only on a deliberately allowlisted non-sensitive domain.
-- Confirm the reader and popup show the Cloud indicator before text leaves the device.
-- Confirm `.gov`, `.mil`, banking, health, mail, finance, and medical patterns remain blocked without override.
-- Test diagram generation on a process, comparison, timeline, and ordinary paragraph.
-- Test Escape, focus order, keyboard-only navigation, reduced motion, dark mode, and screen reader labels.
-- Test extension reload, page navigation, SPA updates, cancellation, cache clearing, and re-entry.
+## Install
 
-## Store submission
+- [ ] Unzip the release zip into a new folder and load it with **Load unpacked**: no errors on `chrome://extensions`
+- [ ] The install prompt lists no "read and change all your data on all websites"
+- [ ] The welcome page opens on first install
+- [ ] Updating over an older version keeps settings and shows the **NEW** badge and What's new
 
-- Replace placeholder/icon assets with reviewed 128px icon and store screenshots.
-- Review permissions and host permissions against the final network behavior.
-- Publish the privacy disclosure: local by default; optional user-keyed provider calls only for explicitly enabled domains.
-- Record supported Chrome channel, built-in AI availability, and language limitations.
-- Submit only after the manual gate passes on the supported target devices.
+## Reader (on at least 30 pages: news, blogs, Wikipedia, docs, long-form, plus 5 non-articles)
+
+- [ ] Opens from the popup, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> and the right-click menu
+- [ ] Title, byline, reading time and contents are right; images and code blocks render
+- [ ] Non-article pages show "This page isn't an article"
+- [ ] Exit, <kbd>Esc</kbd> and the shortcut restore the original page exactly
+- [ ] Themes, typefaces, size, spacing, line length, focus mode and contents toggle apply live and persist
+- [ ] Toolbar badge shows **ON** while the reader is open
+
+## AI
+
+- [ ] On-device unavailable: the dock explains it and links to settings; reader, Listen and diagrams still work
+- [ ] Downloadable: the download shows progress, then simplifies
+- [ ] Available: Simpler, More detailed and Original; Show original; flagged paragraphs show a note
+- [ ] Key points appear and toggle; long articles say they were summarised from the first part
+- [ ] Right-click **Simplify with Lucid** on a selection: card, Copy, Close, <kbd>Esc</kbd>
+- [ ] Cloud: turning it on asks for permission; only allowlisted sites use it; the dock and popup show **Cloud**
+- [ ] Banking, health, mail, finance, medical, `.gov` and `.mil` stay blocked without the override
+- [ ] A wrong cloud key gives a clear error
+
+## Listen and diagrams
+
+- [ ] Listen plays, pauses, skips, changes speed, follows the paragraph, stops on exit
+- [ ] Diagrams appear for a process, a comparison and a timeline, and hide again
+
+## Accessibility
+
+- [ ] Keyboard only: every control is reachable, focus is visible, focus stays inside the reader
+- [ ] VoiceOver or NVDA reads the dock buttons, panels and status updates
+- [ ] Reduced motion setting removes animations
+- [ ] Text at 200% zoom still fits
+
+## Updates (GitHub installs)
+
+- [ ] With the manifest temporarily set to an older version, the **↑** badge and popup banner appear
+- [ ] **Check for updates** in Settings → About reports correctly
+
+## Publish
+
+- [ ] Guide and privacy pages are live on GitHub Pages
+- [ ] Store listing, screenshots and privacy answers match this version (`store/`)

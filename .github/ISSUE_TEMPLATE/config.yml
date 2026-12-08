@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide
+    url: https://anubhav-kayal.github.io/Lucid/guide
+    about: Answers to common questions and troubleshooting.

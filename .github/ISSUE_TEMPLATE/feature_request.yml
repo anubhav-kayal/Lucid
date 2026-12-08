@@ -1,0 +1,11 @@
+name: Suggest an improvement
+description: An idea that would make Lucid better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Lucid to do?
+      description: Describe the problem it solves for you.
+    validations:
+      required: true

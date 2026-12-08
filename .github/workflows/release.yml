@@ -1,0 +1,64 @@
+name: Release
+
+# Push a tag like v1.2.0 (or v1.2.0-rc.1 for a test build) to publish.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Check the tag matches package.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PACKAGE="$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$PACKAGE" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $PACKAGE. Run 'npm version' to bump both."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - run: npm test
+      - name: Browser smoke test
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - run: npm run package
+      - run: node scripts/package.js --notes "$VERSION" > release-notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRERELEASE=""
+          case "$VERSION" in *-*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" "dist/lucid-v$VERSION.zip" \
+            --title "Lucid $VERSION" --notes-file release-notes.md $PRERELEASE
+
+      # Runs only for stable versions, and only once the store secrets are set
+      # (see RELEASING.md). Until then, upload the zip in the dashboard by hand.
+      - name: Publish to the Chrome Web Store
+        if: ${{ !contains(github.ref_name, '-') }}
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$EXTENSION_ID" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "Chrome Web Store secrets aren't set; skipping store upload."
+            exit 0
+          fi
+          npx --yes chrome-webstore-upload-cli@4 --source "dist/lucid-v$VERSION.zip"
