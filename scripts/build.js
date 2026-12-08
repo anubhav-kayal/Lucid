@@ -17,3 +17,22 @@ fs.writeFileSync(dest, code);
 console.log('Built lib/readability.js from @mozilla/readability');
 fs.copyFileSync(mermaidSrc, mermaidDest);
 console.log('Bundled lib/mermaid.min.js from mermaid');
+
+// Bundled fonts (SIL Open Font License). Chrome Web Store policy forbids
+// remotely hosted code and Lucid makes no font requests, so ship the files.
+const fontsDir = path.join(__dirname, '..', 'fonts');
+fs.mkdirSync(fontsDir, { recursive: true });
+const fonts = [
+  ['atkinson-hyperlegible', ['latin-400-normal', 'latin-700-normal', 'latin-400-italic', 'latin-700-italic']],
+  ['opendyslexic', ['latin-400-normal', 'latin-700-normal']],
+];
+for (const [family, variants] of fonts) {
+  const packageDir = path.join(__dirname, '..', 'node_modules', '@fontsource', family);
+  for (const variant of variants) {
+    const file = `${family}-${variant}.woff2`;
+    fs.copyFileSync(path.join(packageDir, 'files', file), path.join(fontsDir, file));
+  }
+  const license = ['LICENSE', 'LICENSE.md', 'OFL.txt'].map(name => path.join(packageDir, name)).find(fs.existsSync);
+  if (license) fs.copyFileSync(license, path.join(fontsDir, `${family}-LICENSE.txt`));
+}
+console.log('Bundled fonts into fonts/');

@@ -1,0 +1,37 @@
+name: Something isn't working
+description: Report a problem with Lucid
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: lucid
+    attributes:
+      label: Lucid version
+      description: Settings → About
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version and operating system
+      description: chrome://settings/help
+      placeholder: "Chrome 143 on macOS 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install Lucid?
+      options: [Chrome Web Store, GitHub release zip, From source]
+  - type: input
+    id: page
+    attributes:
+      label: Page address (optional)
+      description: Only if you're comfortable sharing it.

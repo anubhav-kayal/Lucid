@@ -54,6 +54,7 @@ function testEntityPreservation() {
   }
 
   console.log(`\n${passed}/${testCases.length} passed`);
+  if (passed !== testCases.length) process.exitCode = 1;
 }
 
 if (require.main === module) {

@@ -8,6 +8,13 @@ const LANGUAGE_MODEL_OPTIONS = {
   expectedInputs: [{ type: 'text', languages: ['en'] }],
   expectedOutputs: [{ type: 'text', languages: ['en'] }],
 };
+const SUMMARIZER_OPTIONS = {
+  type: 'key-points',
+  format: 'markdown',
+  length: 'medium',
+  expectedInputLanguages: ['en'],
+  outputLanguage: 'en',
+};
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   switch (message.type) {
@@ -25,6 +32,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return true;
     case 'RENDER_DIAGRAM_OFFSCREEN':
       handleRenderDiagram(message, sendResponse);
+      return true;
+    case 'SUMMARIZE_OFFSCREEN':
+      handleSummarize(message, sendResponse);
       return true;
     default:
       return false;
@@ -50,6 +60,25 @@ function getRewriter() {
   return self.ai?.rewriter || self.Rewriter || null;
 }
 
+function getSummarizer() {
+  return self.ai?.summarizer || self.Summarizer || null;
+}
+
+// Current Chrome takes the system prompt through initialPrompts. Older
+// builds only understood systemPrompt, so retry with it if needed.
+async function createLanguageModelSession(languageModel, systemText, monitor) {
+  try {
+    return await languageModel.create({
+      ...LANGUAGE_MODEL_OPTIONS,
+      initialPrompts: [{ role: 'system', content: systemText }],
+      monitor,
+    });
+  } catch (error) {
+    if (!/initialPrompts|system/i.test(String(error?.message))) throw error;
+    return languageModel.create({ ...LANGUAGE_MODEL_OPTIONS, systemPrompt: systemText, monitor });
+  }
+}
+
 async function getAvailability(api, options) {
   if (!api) return 'unavailable';
   if (typeof api.availability !== 'function') return 'available';
@@ -64,6 +93,8 @@ async function handleAIAvailability(sendResponse) {
     rewriter: !!rewriter,
     languageModelState: await getAvailability(languageModel, LANGUAGE_MODEL_OPTIONS),
     rewriterState: await getAvailability(rewriter),
+    summarizer: !!getSummarizer(),
+    summarizerState: await getAvailability(getSummarizer(), SUMMARIZER_OPTIONS),
   }});
 }
 
@@ -76,11 +107,11 @@ async function handleInitSession(message, sendResponse) {
     const rewriterState = await getAvailability(rewriter);
 
     if (languageModel && languageModelState !== 'unavailable') {
-      aiSession = await languageModel.create({
-        ...LANGUAGE_MODEL_OPTIONS,
-        systemPrompt: readingInstruction(message.readingLevel),
-        monitor: createDownloadMonitor(message.requestId),
-      });
+      aiSession = await createLanguageModelSession(
+        languageModel,
+        `${readingInstruction(message.readingLevel)} Preserve every name, number, date, quote, and qualifier. Return only the rewritten text.`,
+        createDownloadMonitor(message.requestId),
+      );
       aiSessionKind = 'languageModel';
     } else if (rewriter && rewriterState !== 'unavailable') {
       aiSession = await rewriter.create({
@@ -95,7 +126,7 @@ async function handleInitSession(message, sendResponse) {
   } catch (error) {
     aiSession = null;
     aiSessionKind = null;
-    sendResponse({ success: false, error: error.message });
+    sendResponse({ success: false, error: friendlyAIError(error) });
   }
 }
 
@@ -114,7 +145,7 @@ async function handleSimplifyChunk(message, sendResponse) {
       : await aiSession.rewrite(message.text);
     sendResponse({ success: true, result: String(result || '').trim() });
   } catch (error) {
-    sendResponse({ success: false, error: error.message });
+    sendResponse({ success: false, error: friendlyAIError(error) });
   }
 }
 
@@ -141,4 +172,46 @@ function handleDestroySession(sendResponse) {
   aiSession = null;
   aiSessionKind = null;
   if (sendResponse) sendResponse({ success: true });
+}
+
+async function handleSummarize(message, sendResponse) {
+  const monitor = createDownloadMonitor(message.requestId);
+  let session = null;
+  try {
+    const summarizer = getSummarizer();
+    if (summarizer && await getAvailability(summarizer, SUMMARIZER_OPTIONS) !== 'unavailable') {
+      session = await summarizer.create({
+        ...SUMMARIZER_OPTIONS,
+        sharedContext: message.title ? `An article titled "${message.title}".` : undefined,
+        monitor,
+      });
+      const summary = await session.summarize(message.text);
+      sendResponse({ success: true, summary: String(summary || '').trim() });
+      return;
+    }
+    const languageModel = getLanguageModel();
+    if (!languageModel || await getAvailability(languageModel, LANGUAGE_MODEL_OPTIONS) === 'unavailable') {
+      throw new Error('On-device summaries are unavailable on this device.');
+    }
+    session = await createLanguageModelSession(
+      languageModel,
+      'You summarise articles faithfully. Use only facts stated in the article.',
+      monitor,
+    );
+    const summary = await session.prompt(
+      `List the 3 to 6 most important points of this article. Write each as one short line starting with "- ". Keep names, numbers, and dates exactly as written.\n\n${message.text}`,
+    );
+    sendResponse({ success: true, summary: String(summary || '').trim() });
+  } catch (error) {
+    sendResponse({ success: false, error: friendlyAIError(error) });
+  } finally {
+    session?.destroy?.();
+  }
+}
+
+function friendlyAIError(error) {
+  const text = String(error?.message || error);
+  if (/quota|too large|input is too long/i.test(text)) return 'This article is too long for the on-device model. Try a shorter page or cloud mode.';
+  if (/user activation|gesture/i.test(text)) return 'The on-device model needs to be downloaded first. Open Lucid Settings → AI & Privacy and choose Download model.';
+  return text;
 }

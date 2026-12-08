@@ -1,104 +1,223 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lucid Options</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      padding: 24px; max-width: 640px; margin: 0 auto;
-      background: #fafafa; color: #1a1a2e;
-    }
-    h1 { font-size: 24px; margin-bottom: 24px; }
-    .section { margin-bottom: 32px; }
-    .section h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; }
-    label { display: block; margin-bottom: 8px; font-size: 14px; }
-    input[type="text"], input[type="password"], select {
-      width: 100%; padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px;
-      font-size: 14px; margin-bottom: 12px;
-    }
-    button {
-      padding: 8px 16px; border: none; border-radius: 6px;
-      font-size: 14px; font-weight: 500; cursor: pointer;
-      background: #1a1a2e; color: #fff;
-    }
-    button:hover { opacity: .85; }
-    .note { font-size: 12px; color: #888; margin-top: 4px; }
-    .indicator { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-    .indicator.off { background: #ccc; }
-    .indicator.on { background: #4caf50; }
-    :root { color-scheme: light; --ink:#17211d; --muted:#6e776f; --paper:#f4f1e8; --panel:#fffdf7; --line:#dfe2d7; --mint:#a8d8b5; --mint-dark:#2f6947; --amber:#b66a19; }
-    body { max-width:none; min-height:100vh; padding:44px 24px; background:var(--paper); color:var(--ink); font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-    .options-shell { max-width:760px; margin:0 auto; }
-    h1 { margin-bottom:8px; font:700 38px Georgia,'Times New Roman',serif; letter-spacing:-.04em; }
-    h1::before { display:block; content:'LUCID / SETTINGS'; color:var(--mint-dark); font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.16em; margin-bottom:10px; }
-    .section { padding:24px; margin:18px 0; border:1px solid var(--line); background:var(--panel); box-shadow:0 10px 28px rgb(35 49 40 / 6%); }
-    .section h2 { margin-bottom:18px; padding-bottom:12px; border-color:var(--line); color:var(--ink); font:700 17px Georgia,'Times New Roman',serif; }
-    label { color:var(--ink); line-height:1.45; }
-    input[type=text], input[type=password], select, textarea { border:1px solid #cfd6cb; border-radius:9px; background:#fcfbf5; color:var(--ink); outline:none; }
-    input[type=text]:focus, input[type=password]:focus, select:focus, textarea:focus { border-color:var(--mint-dark); box-shadow:0 0 0 3px rgb(168 216 181 / 35%); }
-    button { border-radius:9px; background:var(--ink); }
-    .note { color:var(--muted); line-height:1.5; }
-    code { padding:2px 4px; background:#edf3eb; color:var(--mint-dark); }
-    .indicator.on { background:var(--mint-dark); }
-    .indicator.off { background:#b8c0b7; }
-    @media (max-width:600px) { body { padding:24px 14px; } .section { padding:18px; } h1 { font-size:32px; } }
-  </style>
+  <title>Lucid settings</title>
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="options.css" />
 </head>
 <body>
-  <main class="options-shell">
-  <h1>Make Lucid yours.</h1>
+  <div class="shell">
+    <nav class="sidebar" aria-label="Settings sections">
+      <div class="brand"><span class="mark" data-mark></span><span>Lucid</span></div>
+      <a href="#reading" class="nav-link">Reading</a>
+      <a href="#ai" class="nav-link">AI &amp; privacy</a>
+      <a href="#shortcuts" class="nav-link">Shortcuts</a>
+      <a href="#data" class="nav-link">Data</a>
+      <a href="#about" class="nav-link">About</a>
+    </nav>
 
-  <div class="section">
-    <h2>AI Processing Mode</h2>
-    <label>
-      <input type="radio" name="ai-mode" value="local" checked />
-      On-device (Gemini Nano) — default, private, no data leaves your machine
-    </label>
-    <label>
-      <input type="radio" name="ai-mode" value="cloud" />
-      Cloud API key (opt-in, per-domain)
-    </label>
+    <main class="content">
+      <section class="section" id="reading" aria-labelledby="reading-title">
+        <h1 class="section-title" id="reading-title">Reading</h1>
+        <p class="section-lead">How articles look when you open them in Lucid. Changes apply to open readers straight away.</p>
+
+        <div class="reading-grid">
+          <div class="controls">
+            <div class="control">
+              <h2 class="control-label" id="theme-label">Theme</h2>
+              <div class="swatches" id="theme" role="radiogroup" aria-labelledby="theme-label">
+                <button class="swatch" type="button" data-value="auto"><span class="swatch-chip" data-swatch="auto"></span>Auto</button>
+                <button class="swatch" type="button" data-value="light"><span class="swatch-chip" data-swatch="light"></span>Light</button>
+                <button class="swatch" type="button" data-value="sepia"><span class="swatch-chip" data-swatch="sepia"></span>Sepia</button>
+                <button class="swatch" type="button" data-value="dark"><span class="swatch-chip" data-swatch="dark"></span>Dark</button>
+              </div>
+            </div>
+
+            <div class="control">
+              <h2 class="control-label" id="font-label">Typeface</h2>
+              <div class="segmented" id="font" role="radiogroup" aria-labelledby="font-label">
+                <button type="button" data-value="serif">Serif</button>
+                <button type="button" data-value="sans">Sans</button>
+                <button type="button" data-value="hyperlegible">Hyperlegible</button>
+                <button type="button" data-value="dyslexic">Dyslexic</button>
+              </div>
+            </div>
+
+            <label class="control">
+              <span class="control-label">Text size <output id="size-value"></output></span>
+              <input class="range" id="size" type="range" min="14" max="28" step="1" />
+            </label>
+            <label class="control">
+              <span class="control-label">Line spacing <output id="lineHeight-value"></output></span>
+              <input class="range" id="lineHeight" type="range" min="1.3" max="2.2" step="0.1" />
+            </label>
+            <label class="control">
+              <span class="control-label">Line length <output id="width-value"></output></span>
+              <input class="range" id="width" type="range" min="520" max="900" step="40" />
+            </label>
+
+            <div class="control">
+              <h2 class="control-label" id="level-label">Open articles as</h2>
+              <div class="segmented" id="defaultLevel" role="radiogroup" aria-labelledby="level-label">
+                <button type="button" data-value="original">Original</button>
+                <button type="button" data-value="simpler">Simpler</button>
+                <button type="button" data-value="detailed">More detailed</button>
+              </div>
+              <p class="field-hint">Simpler and More detailed start rewriting as soon as the reader opens.</p>
+            </div>
+
+            <label class="row">
+              <span><span class="control-label">Focus mode</span><span class="field-hint">Dims everything except the paragraph you’re reading.</span></span>
+              <input class="switch" id="focusMode" type="checkbox" />
+            </label>
+            <label class="row">
+              <span><span class="control-label">Contents sidebar</span><span class="field-hint">Shows section headings beside long articles on wide screens.</span></span>
+              <input class="switch" id="showToc" type="checkbox" />
+            </label>
+            <button class="btn-quiet btn" id="reset-reading" type="button">Reset reading settings</button>
+          </div>
+
+          <figure class="preview" id="preview" aria-label="Preview">
+            <p class="preview-site">Preview</p>
+            <h2 class="preview-title">Why rivers bend</h2>
+            <p class="preview-text">Water moves faster on the outside of a curve, so it wears that bank away. On the inside, the water slows down and drops sand and mud. Over many years, these two things together make the bend grow wider.</p>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="ai" aria-labelledby="ai-title">
+        <h1 class="section-title" id="ai-title">AI &amp; privacy</h1>
+        <p class="section-lead">Lucid simplifies text with Gemini Nano, the AI model built into Chrome. It runs on your device, so the text you read stays on your computer.</p>
+
+        <div class="card" id="ai-card">
+          <div class="card-row">
+            <div>
+              <h2 class="card-title">On-device AI</h2>
+              <p class="card-text" id="ai-status">Checking…</p>
+            </div>
+            <button class="btn btn-primary" id="download-model" type="button" hidden>Download model</button>
+          </div>
+          <progress id="download-progress" max="1" value="0" hidden></progress>
+          <p class="field-hint" id="ai-help" hidden></p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Cloud AI (optional)</h2>
+          <p class="card-text">Use your own Anthropic, OpenAI or Google Gemini API key on sites you choose. Use this when on-device AI isn’t available or you want faster results. Text you simplify on those sites is sent to that provider and billed to your key.</p>
+
+          <label class="row">
+            <span><span class="control-label">Use cloud AI on chosen sites</span><span class="field-hint">Everywhere else Lucid stays on-device.</span></span>
+            <input class="switch" id="cloud-enabled" type="checkbox" />
+          </label>
+
+          <div class="cloud-fields" id="cloud-fields" hidden>
+            <label class="field">
+              <span class="field-label">Provider</span>
+              <select class="select" id="api-provider">
+                <option value="anthropic">Anthropic (Claude)</option>
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">API key</span>
+              <span class="key-row">
+                <input class="input" id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key" />
+                <button class="btn btn-outline" id="toggle-key" type="button" aria-pressed="false">Show</button>
+              </span>
+              <span class="field-hint">Stored only on this device. Lucid sends it to the provider and nowhere else.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">Model</span>
+              <input class="input" id="api-model" type="text" spellcheck="false" />
+              <span class="field-hint">Leave blank to use the default shown.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">Sites that may use cloud AI</span>
+              <textarea class="textarea" id="domain-allowlist" spellcheck="false" placeholder="example.com&#10;*.wikipedia.org"></textarea>
+              <span class="field-hint">One per line. example.com also covers its subdomains.</span>
+            </label>
+            <label class="row consent">
+              <span><span class="control-label">Allow sensitive sites</span><span class="field-hint">Banking, health, email, finance, medical, .gov and .mil sites are blocked from cloud AI unless you turn this on and list them above.</span></span>
+              <input class="switch" id="sensitive-domain-confirmed" type="checkbox" />
+            </label>
+            <p class="field-hint" id="cloud-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="shortcuts" aria-labelledby="shortcuts-title">
+        <h1 class="section-title" id="shortcuts-title">Shortcuts</h1>
+        <div class="card">
+          <div class="card-row">
+            <div>
+              <h2 class="card-title">Open or close the reader</h2>
+              <p class="card-text" id="shortcut-text">Not set</p>
+            </div>
+            <button class="btn btn-outline" id="change-shortcut" type="button">Change shortcut</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">In the reader</h2>
+          <dl class="keys">
+            <dt><kbd>Esc</kbd></dt><dd>Close a panel, then close the reader</dd>
+            <dt><kbd>Tab</kbd></dt><dd>Move between the reader’s controls</dd>
+          </dl>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Right-click menu</h2>
+          <p class="card-text">Select text on any page, right-click and choose <strong>Simplify with Lucid</strong>. Right-click an empty part of a page and choose <strong>Open in Lucid Reader</strong>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="data" aria-labelledby="data-title">
+        <h1 class="section-title" id="data-title">Data</h1>
+        <p class="section-lead">Lucid keeps rewritten paragraphs, key points and diagrams on this device so pages you’ve read open instantly. Lucid has no account, no analytics and no server.</p>
+        <div class="card">
+          <div class="card-row">
+            <div>
+              <h2 class="card-title">Saved results</h2>
+              <p class="card-text" id="cache-status">Checking…</p>
+            </div>
+            <button class="btn btn-outline" id="clear-cache" type="button">Clear saved results</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="about" aria-labelledby="about-title">
+        <h1 class="section-title" id="about-title">About</h1>
+        <div class="card">
+          <div class="card-row">
+            <div>
+              <h2 class="card-title">Lucid <span id="version"></span></h2>
+              <p class="card-text" id="update-status"></p>
+            </div>
+            <button class="btn btn-outline" id="check-updates" type="button">Check for updates</button>
+          </div>
+          <div class="banner is-update" id="update-banner" hidden>
+            <p id="update-text"></p>
+            <div class="banner-actions">
+              <button class="btn btn-primary" id="update-download" type="button">Download update</button>
+              <button class="btn btn-quiet" id="update-howto" type="button">How to update</button>
+            </div>
+          </div>
+          <p class="links">
+            <button class="btn btn-quiet" id="open-guide" type="button">User guide</button>
+            <button class="btn btn-quiet" id="open-privacy" type="button">Privacy policy</button>
+            <button class="btn btn-quiet" id="report-problem" type="button">Report a problem</button>
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Release notes</h2>
+          <div class="changelog" id="changelog"></div>
+        </div>
+      </section>
+    </main>
   </div>
-
-  <div class="section" id="cloud-settings" style="display:none;">
-    <h2>Cloud API Key (BYOK)</h2>
-    <label for="api-provider">Provider</label>
-    <select id="api-provider">
-      <option value="anthropic">Anthropic</option>
-      <option value="openai">OpenAI</option>
-      <option value="gemini">Google Gemini</option>
-    </select>
-    <label for="api-key">API Key</label>
-    <input type="password" id="api-key" placeholder="sk-..." />
-    <p class="note">Your key is stored locally in chrome.storage.local. It is never sent anywhere except to the selected API when you explicitly simplify a page.</p>
-    <label for="domain-allowlist">Domains enabled for cloud (one per line)</label>
-    <textarea id="domain-allowlist" rows="4" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;" placeholder="example.com&#10;blog.example.org"></textarea>
-    <p class="note">Use <code>*.example.com</code> to include subdomains. Cloud access remains off everywhere else.</p>
-    <label>
-      <input type="checkbox" id="sensitive-domain-confirmed" />
-      I understand that enabling a banking, health, mail, finance, medical, .gov, or .mil domain sends selected article text to my chosen cloud provider.
-    </label>
-    <p class="note">This confirmation is required before a sensitive domain can be added to the cloud allowlist.</p>
-    <button id="save-options">Save Options</button>
-    <p class="note" id="save-status"></p>
-  </div>
-
-  <div class="section">
-    <h2>AI Status</h2>
-    <p><span class="indicator off" id="ai-indicator"></span> <span id="ai-status-text">Checking...</span></p>
-  </div>
-
-  <div class="section">
-    <h2>Local cache</h2>
-    <p class="note" id="cache-status">Checking cache usage...</p>
-    <button id="clear-cache" type="button">Clear simplified text cache</button>
-  </div>
-
-  </main>
-
+  <script src="../lib/preferences.js"></script>
+  <script src="common.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

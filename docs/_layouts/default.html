@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}" />
+  <link rel="icon" href="{{ '/assets/favicon.png' | relative_url }}" />
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}" />
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/assets/icon-128.png' | relative_url }}" alt="" width="30" height="30" />Lucid</a>
+    <nav aria-label="Site">
+      <a href="{{ '/guide' | relative_url }}">User guide</a>
+      <a href="{{ '/privacy' | relative_url }}">Privacy</a>
+      <a href="{{ '/changelog' | relative_url }}">What’s new</a>
+    </nav>
+  </header>
+  <main class="{{ page.class | default: 'doc' }}">
+    {{ content }}
+  </main>
+  <footer class="site-foot">
+    <p>Lucid is open source under the MIT licence. <a href="https://github.com/anubhav-kayal/Lucid">Source on GitHub</a> · <a href="https://github.com/anubhav-kayal/Lucid/issues/new/choose">Report a problem</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,149 @@
+/* Lucid design tokens — shared by the reader (shadow DOM), popup, settings
+   and welcome pages. Themes: light (default), sepia, dark; "auto" follows
+   the operating system. The reading lens (mint band) is the signature. */
+
+:root,
+:host {
+  /* Type */
+  --font-ui: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: Charter, 'Bitstream Charter', 'Iowan Old Style', 'Sitka Text', Cambria, Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-hyperlegible: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-dyslexic: 'OpenDyslexic', 'Comic Sans MS', sans-serif;
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 21px;
+  --text-2xl: 28px;
+  --text-3xl: 40px;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* Radius follows hierarchy: containers soft, controls tighter */
+  --radius-dock: 20px;
+  --radius-panel: 16px;
+  --radius-control: 10px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 140ms;
+  --slow: 260ms;
+
+  /* Light palette */
+  --paper: #f7f9f8;
+  --surface: #ffffff;
+  --surface-2: #eef3f0;
+  --ink: #1b2a26;
+  --ink-2: #485953;
+  --ink-3: #6b7b75;
+  --line: #dbe4df;
+  --line-strong: #c3d0c9;
+  --accent: #2f6947;
+  --accent-hover: #255a3b;
+  --accent-ink: #ffffff;
+  --lens: #a8d8b5;
+  --lens-soft: rgb(168 216 181 / 38%);
+  --cloud: #9a5712;
+  --cloud-soft: #fbeedd;
+  --warn: #9a4b10;
+  --warn-soft: #fdf0e3;
+  --link: #24577f;
+  --focus: #2f6947;
+  --shadow-dock: 0 1px 2px rgb(27 42 38 / 8%), 0 12px 32px rgb(27 42 38 / 14%);
+  --shadow-panel: 0 1px 2px rgb(27 42 38 / 6%), 0 18px 48px rgb(27 42 38 / 16%);
+  color-scheme: light;
+}
+
+[data-theme='sepia'] {
+  --paper: #f4ecdc;
+  --surface: #fbf6ec;
+  --surface-2: #efe4cf;
+  --ink: #3a2e20;
+  --ink-2: #66553f;
+  --ink-3: #85735b;
+  --line: #e2d4bb;
+  --line-strong: #d1bf9f;
+  --accent: #4c6a36;
+  --accent-hover: #3f5a2c;
+  --accent-ink: #fbf6ec;
+  --lens: #d8dfa6;
+  --lens-soft: rgb(205 214 140 / 38%);
+  --cloud: #8f4f10;
+  --cloud-soft: #f6e2c6;
+  --warn: #8f4310;
+  --warn-soft: #f6e2cf;
+  --link: #7a3f12;
+  --focus: #4c6a36;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --paper: #121a18;
+  --surface: #1a2421;
+  --surface-2: #222e2a;
+  --ink: #e0e8e4;
+  --ink-2: #aab8b2;
+  --ink-3: #84948d;
+  --line: #2c3a35;
+  --line-strong: #3d4e48;
+  --accent: #a8d8b5;
+  --accent-hover: #c2e6cb;
+  --accent-ink: #10201a;
+  --lens: #a8d8b5;
+  --lens-soft: rgb(168 216 181 / 16%);
+  --cloud: #f0b968;
+  --cloud-soft: rgb(240 185 104 / 14%);
+  --warn: #f0b968;
+  --warn-soft: rgb(240 185 104 / 12%);
+  --link: #9cc6f0;
+  --focus: #a8d8b5;
+  --shadow-dock: 0 1px 2px rgb(0 0 0 / 30%), 0 14px 36px rgb(0 0 0 / 45%);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 20px 52px rgb(0 0 0 / 50%);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme='auto'] {
+    --paper: #121a18;
+    --surface: #1a2421;
+    --surface-2: #222e2a;
+    --ink: #e0e8e4;
+    --ink-2: #aab8b2;
+    --ink-3: #84948d;
+    --line: #2c3a35;
+    --line-strong: #3d4e48;
+    --accent: #a8d8b5;
+    --accent-hover: #c2e6cb;
+    --accent-ink: #10201a;
+    --lens: #a8d8b5;
+    --lens-soft: rgb(168 216 181 / 16%);
+    --cloud: #f0b968;
+    --cloud-soft: rgb(240 185 104 / 14%);
+    --warn: #f0b968;
+    --warn-soft: rgb(240 185 104 / 12%);
+    --link: #9cc6f0;
+    --focus: #a8d8b5;
+    --shadow-dock: 0 1px 2px rgb(0 0 0 / 30%), 0 14px 36px rgb(0 0 0 / 45%);
+    --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 20px 52px rgb(0 0 0 / 50%);
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :host {
+    --fast: 0ms;
+    --slow: 0ms;
+  }
+}

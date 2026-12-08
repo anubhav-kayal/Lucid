@@ -1,6 +1,8 @@
 node_modules/
+dist/
 .DS_Store
+._*
 *.log
 npm-debug.log*
 .plan.md
-lib/readability.js
+test-results/

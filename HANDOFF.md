@@ -1,146 +1,36 @@
-# Lucid — Handoff Document
+# Lucid: handoff
 
-## Project Overview
+Current state of the project, for whoever picks it up next.
 
-Lucid is a Chrome extension (Manifest V3) that makes cluttered, text-dense web pages easier to read. It has two independent pipelines:
+## Status (December 2026)
 
-1. **Structural simplification** — strips layout clutter (ads, nav, sidebars) and reflows into a clean single-column reading view. Pure DOM/CSS, no AI, works offline instantly.
-2. **Content simplification** — rewrites dense paragraphs into plainer language via Gemini Nano (on-device, default) or an optional BYOK cloud API (Anthropic/OpenAI/Gemini).
+Lucid 1.0.0 is feature-complete on `feat/v1.0` and ready for a release candidate.
 
-A third optional feature — **diagram generation** — converts process/comparison/timeline content into rendered Mermaid.js diagrams.
+| Area | State |
+|---|---|
+| Reader, reading settings, contents, focus mode, progress | Done, with unit and browser tests |
+| Simplify (on-device and cloud), Show original, entity checks | Done |
+| Key points (Summarizer), Listen, diagrams, right-click selection | Done |
+| Popup, settings, welcome page, icons, fonts, themes | Done, reviewed in screenshots |
+| Packaging, CI, release workflow, update notifier | Done. The release workflow hasn't run on GitHub yet |
+| User guide and privacy policy (`docs/`) | Written. GitHub Pages isn't turned on yet |
+| Store listing, justifications, graphics (`store/`) | Ready to paste |
+| Manual checklist on 30 real pages and real Gemini Nano | **Not done.** Needs a machine that meets the on-device AI requirements |
 
-## Repository Structure
+## Next steps
 
-```
-lucid/
-├── manifest.json          # Extension manifest (MV3)
-├── background.js          # Service worker — message router
-├── offscreen.html         # Offscreen document for AI sessions
-├── offscreen.js           # AI session adapter and download monitoring
-├── content-script.js      # DOM extraction + reader view renderer
-├── lib/
-│   ├── readability.js     # Generated Mozilla Readability.js bundle
-│   ├── entity-preservation.js # Shared model-output guardrail
-│   └── mermaid.min.js     # Mermaid.js placeholder (replace before Phase 4)
-├── ui/
-│   ├── popup.html         # Popup UI
-│   ├── popup.js           # Popup logic
-│   ├── options.html       # Options page
-│   └── options.js         # Options logic
-├── styles/
-│   └── reader-view.css    # Shadow-DOM-scoped reader view styles
-├── tests/
-│   ├── extraction/
-│   │   ├── test_readability.js
-│   │   └── fixtures/      # HTML snapshots for testing
-│   ├── simplification/
-│   │   ├── test_entity_preservation.js
-│   │   └── test_background_orchestration.js
-│   └── e2e/
-│       └── test_reader_view.js
-├── icons/                 # Extension icons (placeholder)
-├── HANDOFF.md             # This file
-├── ARCHITECTURE.md        # Architecture decisions and rationale
-├── README.md              # Project README
-└── package.json           # Node deps for test runners
-```
+1. Merge `feat/v1.0` into `main`, then turn on GitHub Pages (`main` / `docs`).
+2. Tag a release candidate with `npm version 1.0.0-rc.1 && git push --follow-tags`, then share the release zip and the guide with testers.
+3. Work through [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md), fix what comes up, then release with `npm version 1.0.0 && git push --follow-tags`.
+4. Submit to the Chrome Web Store as Unlisted, following [RELEASING.md](RELEASING.md).
 
-## Build Order (Phases)
+## Known limits
 
-### Phase 0 — Validation Spike
-The validation branch established Readability behavior across 13 synthetic fixtures. Live AI measurements remain Chrome/device-specific:
-- Which built-in AI APIs (`Summarizer`, `Rewriter`, `LanguageModel`) are usable from an extension context in current Chrome stable
-- Whether origin trial tokens are required
-- Real per-paragraph latency of `Rewriter`/`LanguageModel` on CPU-only hardware
-- Readability.js confidence/length signals across 10+ varied real pages
+- On-device AI is English-only (requests declare `en`) and needs supported hardware. See the guide.
+- Very long articles are summarised from their first 12,000 characters.
+- Listen depends on the voices installed on the system. Voices marked "(online)" may send text to their provider.
+- Dynamic pages are read once, when the reader opens. Later page changes aren't picked up.
 
-**Deliverable**: `PHASE-0-FINDINGS.md` exists on the `phase-0-validation` branch.
+## Where things are
 
-### Phase 1 — Structure-Only Reader View (MVP)
-- [x] Content script + Readability.js extraction
-- [x] Gate rendering on confidence/length (article must exist + length > 200 chars)
-- [x] Shadow-DOM-scoped reader view
-- [x] "Not simplifiable" state for non-article pages
-- [x] Exit button, Escape-key handling, and popup state synchronization
-- [x] Responsive styling, dark-mode support, and reduced-motion support
-- [x] DOM-level integration coverage for render, exit, and extraction gate
-- [ ] Manual validation on 30+ diverse real-world pages
-
-### Phase 2 — On-Device Content Simplification
-- [x] AI availability check flow (unavailable/downloadable/available)
-- [x] Model download UI gated on user gesture, with download progress
-- [x] Chunk paragraphs and stream simplified paragraphs into reader view
-- [x] Storage cache (chrome.storage.local, keyed by URL + content hash, LRU eviction)
-- [x] Entity preservation check on all simplified output, with visible warnings
-- [x] On-device session adapter for the `ai.languageModel` and `LanguageModel` surfaces
-- [x] Sliding two-paragraph context window and cancellation on reader exit/navigation
-- [ ] Live Chrome validation across supported and unsupported Gemini Nano devices
-
-### Phase 3 — Reading-Level Control + BYOK
-- Reading level mapped to Rewriter tone/params or Prompt API template
-- Options page: per-domain API key entry (chrome.storage.local only)
-- Default-off per-domain cloud opt-in
-- Privacy indicator when content leaves device
-- Built-in exclusion list for sensitive categories (banking, health, mail)
-
-### Phase 4 — Diagrams
-- [x] Heuristic detection of process, comparison, and timeline sections
-- [x] Safe Mermaid syntax generation and validation
-- [x] Local Mermaid bundle and Shadow DOM rendering with silent failure fallback
-
-### Phase 5 — Hardening & Store Submission
-- [x] Frozen reader snapshots with source mutation observation
-- [x] Bounded cache and options-page cache statistics/clear control
-- [x] Privacy, error, accessibility, and release documentation
-- [ ] Manual Chrome regression and Chrome Web Store assets/submission
-
-## Key Constraints (DO NOT VIOLATE)
-
-- **No required API keys.** Fully functional with zero credentials.
-- **No Ollama / local server / self-hosted model.** Only Chrome's built-in Gemini Nano.
-- **API keys are optional, opt-in per-domain, default off.**
-- **On-device is the default path**, not a fallback.
-- **Never silently trust model output** — entity preservation checks on all simplified content.
-- **Gate structural simplification on Readability confidence** — show "not simplifiable" state for non-article pages.
-- **Never call a language model from the structural simplification pipeline.**
-
-## Open Questions / Follow-up
-
-1. Confirm the exact Chrome channel and origin-trial requirements for the installed device. The Prompt API is the preferred path; Rewriter availability varies by Chrome rollout.
-2. Record real per-paragraph latency and model download duration on representative hardware.
-3. Confirm that session creation from the offscreen document preserves the required user-activation behavior.
-4. Decide whether to add token-level streaming after paragraph streaming is stable.
-
-## Git Workflow
-
-- `main` branch is protected — no direct commits
-- Feature branches for each phase:
-  - `phase-0-validation`
-  - `phase-1-reader-view`
-  - `phase-2-content-simplification`
-  - `phase-3-byok`
-  - `phase-4-diagrams`
-  - `phase-5-hardening`
-- All changes merged via PR to `main`
-
-## Testing Strategy
-
-- **Unit tests**: Entity preservation, Readability extraction signals
-- **Snapshot tests**: Extraction against real HTML fixtures
-- **E2E tests**: Headless Chrome with extension loaded
-- **Manual testing**: 30+ diverse real-world pages per phase
-
-## Running Tests
-
-```bash
-npm install
-npm test
-```
-
-## End-of-day status — 2026-09-06
-
-Phases 1–5 implementation work is complete on the active development branch. The local suite passes, including reader, entity, extraction, orchestration, cache, context, cancellation, reading-level, cloud policy, accessibility, and diagram paths. Remaining work is the planned manual Chrome regression tomorrow, device-specific AI measurements, final store assets, and submission review.
-
----
-
-*This handoff document should be updated at the start of each phase with any learnings from the previous phase.*
+See the layout table in [README.md](README.md) and the design notes in [ARCHITECTURE.md](ARCHITECTURE.md).

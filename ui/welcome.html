@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Lucid</title>
+  <link rel="stylesheet" href="base.css" />
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <header class="top">
+    <span class="brand"><span class="mark" data-mark></span>Lucid</span>
+    <span class="privacy">On-device by default</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Dense pages, in plain words.</h1>
+        <p class="lead">Lucid clears away ads and clutter, then rewrites hard paragraphs in plain language, using AI that runs on your own computer.</p>
+      </div>
+
+      <figure class="demo" aria-label="Example of Lucid simplifying a paragraph">
+        <div class="demo-text" id="demo" data-state="before">
+          <p class="demo-before">Notwithstanding the aforementioned considerations, the committee’s recommendations necessitate a comprehensive reevaluation of existing procurement methodologies, particularly insofar as they pertain to discretionary expenditure exceeding $50,000.</p>
+          <p class="demo-after" aria-hidden="true">Even so, the committee says the way the organisation buys things needs a full review, especially for optional spending over $50,000.</p>
+          <span class="demo-lens" aria-hidden="true"></span>
+        </div>
+        <figcaption class="demo-caption">
+          <span id="demo-label">Original</span>
+          <button class="btn-quiet btn" id="demo-toggle" type="button">Show simplified</button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 class="section-title" id="steps-title">Get started in four steps</h2>
+      <ol class="step-list">
+        <li class="step">
+          <h3>Pin Lucid to your toolbar</h3>
+          <p>Click the puzzle-piece icon at the top right of Chrome, then the pin next to Lucid. The lens icon appears beside the address bar.</p>
+        </li>
+        <li class="step">
+          <h3>Open an article</h3>
+          <p>On any article, click the Lucid icon and choose <strong>Open reader</strong>, or press <kbd id="shortcut">Alt+Shift+R</kbd>.</p>
+          <p><a href="https://en.wikipedia.org/wiki/Meander" target="_blank" rel="noopener">Try it on Wikipedia’s article about meandering rivers</a></p>
+        </li>
+        <li class="step">
+          <h3>Make it easier to read</h3>
+          <p>Use the dock at the bottom of the reader: <strong>Simplify</strong> rewrites dense paragraphs, <strong>Key points</strong> sums up the article, <strong>Listen</strong> reads it aloud, and <strong>Aa</strong> changes the theme, typeface and spacing.</p>
+        </li>
+        <li class="step" id="ai-step">
+          <h3>Set up on-device AI</h3>
+          <p id="ai-status">Checking whether this device supports Chrome’s built-in AI…</p>
+          <progress id="ai-progress" max="1" value="0" hidden></progress>
+          <button class="btn btn-primary" id="ai-download" type="button" hidden>Download the model</button>
+        </li>
+      </ol>
+    </section>
+
+    <section class="privacy-section" aria-labelledby="privacy-title">
+      <h2 class="section-title" id="privacy-title">Your reading stays yours</h2>
+      <div class="privacy-grid">
+        <div>
+          <h3>Stays on this device</h3>
+          <ul>
+            <li>The pages you open in the reader</li>
+            <li>Simplified paragraphs and key points</li>
+            <li>Your reading settings</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Leaves only if you choose</h3>
+          <ul>
+            <li>If you turn on cloud AI for a site, the text you simplify there goes to the provider you picked, using your own key.</li>
+            <li>Copies installed from GitHub check GitHub once a day for new versions.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="privacy-foot">No account, no analytics, no Lucid servers. <button class="btn-quiet btn" id="open-privacy" type="button">Read the privacy policy</button></p>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <button class="btn btn-outline" id="open-guide" type="button">Read the user guide</button>
+    <button class="btn btn-outline" id="open-options" type="button">Open settings</button>
+  </footer>
+
+  <script src="../lib/preferences.js"></script>
+  <script src="common.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

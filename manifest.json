@@ -1,43 +1,64 @@
 {
   "manifest_version": 3,
-  "name": "Lucid",
-  "version": "0.1.0",
-  "description": "A reading-simplification extension that strips clutter and simplifies text.",
+  "name": "Lucid — Calm Reader & Simplifier",
+  "short_name": "Lucid",
+  "version": "1.0.0",
+  "description": "Turn cluttered pages into a calm reader. Simplify dense text, get key points and listen aloud, with private on-device AI.",
+  "minimum_chrome_version": "138",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
+    "activeTab",
+    "scripting",
     "storage",
     "offscreen",
-    "scripting",
-    "activeTab"
+    "contextMenus",
+    "alarms"
   ],
-  "host_permissions": [
-    "<all_urls>"
+  "optional_host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*"
   ],
   "action": {
     "default_popup": "ui/popup.html",
-    "default_title": "Lucid"
+    "default_title": "Lucid (Alt+Shift+R)",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "commands": {
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+Shift+R",
+        "mac": "Alt+Shift+R"
+      },
+      "description": "Open or close the Lucid reader"
+    }
   },
   "options_ui": {
     "page": "ui/options.html",
     "open_in_tab": true
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["lib/readability.js", "lib/entity-preservation.js", "lib/diagram.js", "content-script.js"],
-      "run_at": "document_idle"
-    }
-  ],
   "web_accessible_resources": [
     {
       "resources": [
         "styles/reader-view.css",
-        "lib/mermaid.min.js"
+        "styles/tokens.css",
+        "fonts/*.woff2"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }

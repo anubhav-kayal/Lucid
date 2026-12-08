@@ -44,7 +44,9 @@ async function testBackgroundOrchestration() {
     },
   };
 
-  const context = vm.createContext({ chrome, console, Map, Object, JSON, Date, Promise, setTimeout, URL });
+  const context = vm.createContext({ chrome, console, Map, Object, JSON, Date, Promise, setTimeout, URL, AbortController });
+  context.self = context;
+  context.importScripts = (...files) => files.forEach(file => vm.runInContext(fs.readFileSync(file, 'utf8'), context));
   vm.runInContext(fs.readFileSync('background.js', 'utf8'), context);
 
   let response;
@@ -102,7 +104,7 @@ async function testBackgroundOrchestration() {
   );
   await new Promise(resolve => setTimeout(resolve, 5));
   assert.strictEqual(blockedConfig.mode, 'blocked');
-  assert.match(blockedConfig.reason, /explicitly confirm/i);
+  assert.match(blockedConfig.reason, /confirm an override/i);
 }
 
 if (require.main === module) {
